@@ -1,0 +1,2 @@
+# Place downloaded official raw files (SEMAS CSV, MOIS CSV, Hangjeongdong GeoJSON) here.
+# Raw files are gitignored to avoid committing large or restricted datasets.
