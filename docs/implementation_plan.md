@@ -1,10 +1,10 @@
 # GeoAccess AI — Implementation Plan & Architecture
 
 ## 1. Repository Survey
-- Workspace: `c:\Users\taege\OneDrive\Desktop\실습자료`
+- Workspace: `<PROJECT_ROOT>`
 - Existing sibling portfolio projects (`urbanlens/`, `h2-site-decision-system/`) follow a modular Python + FastAPI + Web Frontend + `pytest` + `docs/` layout.
 - Runtime verified:
-  - Python 3.12.7 (`C:\Users\taege\anaconda3\python.exe`) with `geopandas 1.2.1`, `shapely 2.2.0`, `pyproj 3.8.0`, `scipy 1.11.4`, `pandas 2.2.2`, `numpy 1.26.4`, `fastapi 0.168.4`, `uvicorn 0.58.0`, `httpx 0.27.0`, `pytest 7.4.4`.
+  - Python 3.12.7 (`<PYTHON_EXE>`) with `geopandas 1.2.1`, `shapely 2.2.0`, `pyproj 3.8.0`, `scipy 1.11.4`, `pandas 2.2.2`, `numpy 1.26.4`, `fastapi 0.168.4`, `uvicorn 0.58.0`, `httpx 0.27.0`, `pytest 7.4.4`.
   - Node.js v26.13.0 (`npm.cmd`) for React + Vite + MapLibre GL JS frontend.
   - GitHub CLI (`gh`) authenticated as `ruke1018`.
 - Credentials check: No `SEMAS_API_KEY`, `DATA_GO_KR_API_KEY`, `MOIS_API_KEY`, or `KAKAO_REST_API_KEY` environment variables are currently set.
