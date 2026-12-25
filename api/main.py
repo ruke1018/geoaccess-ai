@@ -11,7 +11,7 @@ import geopandas as gpd
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -20,6 +20,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = PROJECT_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
+
+from api.tiles import fetch_naver_tile, render_kakao_tile_3857  # noqa: E402
 
 from geoaccess.config import CRS_WGS84, PROCESSED_DATA_DIR  # noqa: E402
 from geoaccess.phase3_accessibility.metrics import (  # noqa: E402
@@ -309,6 +311,27 @@ def create_app(processed_dir: Path = PROCESSED_DATA_DIR) -> FastAPI:
         assert store.report is not None
         return store.report
 
+    @app.get("/api/tiles/naver/{z}/{x}/{y}.jpg")
+    def get_naver_tile(z: int, x: int, y: int) -> Response:
+        tile = fetch_naver_tile(z, x, y)
+        if tile is None:
+            raise HTTPException(status_code=404, detail="Naver map tile unavailable")
+        content, media_type = tile
+        return Response(
+            content=content,
+            media_type=media_type,
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+
+    @app.get("/api/tiles/kakao/{z}/{x}/{y}.png")
+    def get_kakao_tile(z: int, x: int, y: int) -> Response:
+        png_bytes = render_kakao_tile_3857(z, x, y)
+        return Response(
+            content=png_bytes,
+            media_type="image/png",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+
     # Mount built React frontend if present
     frontend_dist = PROJECT_ROOT / "frontend" / "dist"
     if frontend_dist.exists():
@@ -318,7 +341,10 @@ def create_app(processed_dir: Path = PROCESSED_DATA_DIR) -> FastAPI:
 
         @app.get("/")
         def serve_index() -> FileResponse:
-            return FileResponse(str(frontend_dist / "index.html"))
+            return FileResponse(
+                str(frontend_dist / "index.html"),
+                headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+            )
 
     return app
 

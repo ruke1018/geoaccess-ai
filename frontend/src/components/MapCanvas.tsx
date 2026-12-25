@@ -2,12 +2,24 @@ import React, { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import type { GridCellProperties, SimulationResult, StoreProperties } from "../types";
 
+export type BasemapId = "naver" | "google" | "kakao" | "google_sat" | "osm";
+
+export const BASEMAP_OPTIONS: Array<{ id: BasemapId; label: string }> = [
+  { id: "naver", label: "네이버지도" },
+  { id: "google", label: "구글지도" },
+  { id: "kakao", label: "다음지도" },
+  { id: "google_sat", label: "구글위성" },
+  { id: "osm", label: "OSM" },
+];
+
 export interface MapCanvasProps {
   grids: GeoJSON.FeatureCollection | null;
   stores: GeoJSON.FeatureCollection | null;
   candidates: SimulationResult[];
   activeSimulation: SimulationResult | null;
   thresholdM: number;
+  basemap: BasemapId;
+  onChangeBasemap: (bm: BasemapId) => void;
   showStores: boolean;
   showCandidates: boolean;
   interactionMode: "inspect" | "simulate";
@@ -17,38 +29,115 @@ export interface MapCanvasProps {
   onMapSimulateClick: (lon: number, lat: number) => void;
 }
 
-const DARK_RASTER_STYLE: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: {
-    "osm-tiles": {
-      type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      tileSize: 256,
-      attribution: "&copy; OpenStreetMap contributors",
-    },
-  },
-  layers: [
-    {
-      id: "background-dark",
-      type: "background",
-      paint: {
-        "background-color": "#0b1120",
-      },
-    },
-    {
-      id: "osm-basemap-layer",
-      type: "raster",
-      source: "osm-tiles",
-      minzoom: 0,
-      maxzoom: 19,
-      paint: {
-        "raster-brightness-max": 0.48,
-        "raster-saturation": -0.7,
-        "raster-contrast": 0.15,
-      },
-    },
-  ],
+const API_BASE = import.meta.env.VITE_API_BASE || "";
+
+const BASEMAP_LAYER_IDS: Record<BasemapId, string> = {
+  naver: "basemap-layer-naver",
+  google: "basemap-layer-google",
+  kakao: "basemap-layer-kakao",
+  google_sat: "basemap-layer-google-sat",
+  osm: "basemap-layer-osm",
 };
+
+function buildMultiBasemapStyle(initialBasemap: BasemapId): maplibregl.StyleSpecification {
+  const vis = (id: BasemapId): "visible" | "none" =>
+    id === initialBasemap ? "visible" : "none";
+
+  return {
+    version: 8,
+    sources: {
+      "basemap-naver": {
+        type: "raster",
+        tiles: [`${API_BASE}/api/tiles/naver/{z}/{x}/{y}.jpg`],
+        tileSize: 256,
+        attribution: "&copy; NAVER Corp.",
+      },
+      "basemap-google": {
+        type: "raster",
+        tiles: [
+          "https://mt0.google.com/vt/lyrs=m&hl=ko&x={x}&y={y}&z={z}",
+          "https://mt1.google.com/vt/lyrs=m&hl=ko&x={x}&y={y}&z={z}",
+          "https://mt2.google.com/vt/lyrs=m&hl=ko&x={x}&y={y}&z={z}",
+          "https://mt3.google.com/vt/lyrs=m&hl=ko&x={x}&y={y}&z={z}",
+        ],
+        tileSize: 256,
+        attribution: "&copy; Google Maps",
+      },
+      "basemap-kakao": {
+        type: "raster",
+        tiles: [`${API_BASE}/api/tiles/kakao/{z}/{x}/{y}.png`],
+        tileSize: 256,
+        attribution: "&copy; Kakao / Daum Map",
+      },
+      "basemap-google-sat": {
+        type: "raster",
+        tiles: [
+          "https://mt0.google.com/vt/lyrs=y&hl=ko&x={x}&y={y}&z={z}",
+          "https://mt1.google.com/vt/lyrs=y&hl=ko&x={x}&y={y}&z={z}",
+          "https://mt2.google.com/vt/lyrs=y&hl=ko&x={x}&y={y}&z={z}",
+          "https://mt3.google.com/vt/lyrs=y&hl=ko&x={x}&y={y}&z={z}",
+        ],
+        tileSize: 256,
+        attribution: "&copy; Google Satellite",
+      },
+      "basemap-osm": {
+        type: "raster",
+        tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+        tileSize: 256,
+        attribution: "&copy; OpenStreetMap contributors",
+      },
+    },
+    layers: [
+      {
+        id: "background-base",
+        type: "background",
+        paint: {
+          "background-color": "#0f172a",
+        },
+      },
+      {
+        id: BASEMAP_LAYER_IDS.naver,
+        type: "raster",
+        source: "basemap-naver",
+        layout: { visibility: vis("naver") },
+        minzoom: 0,
+        maxzoom: 20,
+      },
+      {
+        id: BASEMAP_LAYER_IDS.google,
+        type: "raster",
+        source: "basemap-google",
+        layout: { visibility: vis("google") },
+        minzoom: 0,
+        maxzoom: 20,
+      },
+      {
+        id: BASEMAP_LAYER_IDS.kakao,
+        type: "raster",
+        source: "basemap-kakao",
+        layout: { visibility: vis("kakao") },
+        minzoom: 0,
+        maxzoom: 19,
+      },
+      {
+        id: BASEMAP_LAYER_IDS.google_sat,
+        type: "raster",
+        source: "basemap-google-sat",
+        layout: { visibility: vis("google_sat") },
+        minzoom: 0,
+        maxzoom: 20,
+      },
+      {
+        id: BASEMAP_LAYER_IDS.osm,
+        type: "raster",
+        source: "basemap-osm",
+        layout: { visibility: vis("osm") },
+        minzoom: 0,
+        maxzoom: 19,
+      },
+    ],
+  };
+}
 
 function createCirclePolygon(lon: number, lat: number, radiusM: number, steps = 64): GeoJSON.Feature {
   const coords: [number, number][] = [];
@@ -78,6 +167,8 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
   candidates,
   activeSimulation,
   thresholdM,
+  basemap,
+  onChangeBasemap,
   showStores,
   showCandidates,
   interactionMode,
@@ -90,7 +181,6 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const loadedRef = useRef(false);
 
-  // Keep latest callbacks in refs so MapLibre event listeners never go stale
   const modeRef = useRef(interactionMode);
   modeRef.current = interactionMode;
   const onSelectGridRef = useRef(onSelectGrid);
@@ -105,7 +195,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
 
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: DARK_RASTER_STYLE,
+      style: buildMultiBasemapStyle(basemap),
       center: [127.0365, 37.5005],
       zoom: 13.5,
       attributionControl: { compact: true },
@@ -163,8 +253,8 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
           "fill-opacity": [
             "case",
             [">", ["get", "population"], 0],
-            0.66,
-            0.16,
+            0.52,
+            0.14,
           ],
         },
       });
@@ -178,16 +268,16 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
           "line-color": [
             "case",
             ["all", [">", ["get", "population"], 0], [">", ["get", "nearest_distance_m"], thresholdM]],
-            "#fca5a5",
-            "#1e293b",
+            "#dc2626",
+            "#334155",
           ],
           "line-width": [
             "case",
             ["all", [">", ["get", "population"], 0], [">", ["get", "nearest_distance_m"], thresholdM]],
-            1.1,
-            0.35,
+            1.4,
+            0.45,
           ],
-          "line-opacity": 0.7,
+          "line-opacity": 0.75,
         },
       });
 
@@ -198,8 +288,8 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         source: "grids",
         filter: ["in", ["get", "grid_id"], ["literal", []]],
         paint: {
-          "line-color": "#38bdf8",
-          "line-width": 2.4,
+          "line-color": "#0284c7",
+          "line-width": 2.6,
         },
       });
 
@@ -209,8 +299,8 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         type: "fill",
         source: "sim-radius",
         paint: {
-          "fill-color": "#38bdf8",
-          "fill-opacity": 0.16,
+          "fill-color": "#0284c7",
+          "fill-opacity": 0.18,
         },
       });
       map.addLayer({
@@ -218,8 +308,8 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         type: "line",
         source: "sim-radius",
         paint: {
-          "line-color": "#38bdf8",
-          "line-width": 2.2,
+          "line-color": "#0284c7",
+          "line-width": 2.4,
           "line-dasharray": [3, 2],
         },
       });
@@ -230,22 +320,22 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         type: "circle",
         source: "stores",
         paint: {
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 3.5, 13, 6.5, 16, 9],
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 4, 13, 6.8, 16, 9],
           "circle-color": [
             "match",
             ["get", "brand"],
             "CU",
             "#8b5cf6",
             "GS25",
-            "#3b82f6",
+            "#2563eb",
             "세븐일레븐",
-            "#10b981",
+            "#059669",
             "이마트24",
-            "#f59e0b",
-            "#94a3b8",
+            "#d97706",
+            "#64748b",
           ],
           "circle-stroke-color": "#ffffff",
-          "circle-stroke-width": 1.5,
+          "circle-stroke-width": 1.8,
         },
       });
 
@@ -257,9 +347,9 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         paint: {
           "circle-radius": 8,
           "circle-color": "#06b6d4",
-          "circle-stroke-color": "#ecfeff",
+          "circle-stroke-color": "#0f172a",
           "circle-stroke-width": 2,
-          "circle-opacity": 0.9,
+          "circle-opacity": 0.95,
         },
       });
 
@@ -270,19 +360,17 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         source: "sim-point",
         paint: {
           "circle-radius": 10,
-          "circle-color": "#38bdf8",
+          "circle-color": "#0284c7",
           "circle-stroke-color": "#ffffff",
           "circle-stroke-width": 2.8,
         },
       });
 
-      // Click handler
       map.on("click", (e) => {
         if (modeRef.current === "simulate") {
           onSimulateRef.current(e.lngLat.lng, e.lngLat.lat);
           return;
         }
-        // Inspect mode: prioritize candidate -> store -> grid
         const candHits = map.queryRenderedFeatures(e.point, { layers: ["candidates-circle"] });
         if (candHits.length > 0 && candHits[0].geometry.type === "Point") {
           const [lon, lat] = candHits[0].geometry.coordinates;
@@ -320,6 +408,22 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
     };
   }, []);
 
+  // Instant basemap switching without destroying map state or overlays
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const apply = () => {
+      (Object.keys(BASEMAP_LAYER_IDS) as BasemapId[]).forEach((id) => {
+        const layerId = BASEMAP_LAYER_IDS[id];
+        if (map.getLayer(layerId)) {
+          map.setLayoutProperty(layerId, "visibility", id === basemap ? "visible" : "none");
+        }
+      });
+    };
+    if (loadedRef.current) apply();
+    else map.once("load", apply);
+  }, [basemap]);
+
   // Sync grid GeoJSON
   useEffect(() => {
     const map = mapRef.current;
@@ -340,14 +444,14 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
       map.setPaintProperty("grids-outline", "line-color", [
         "case",
         ["all", [">", ["get", "population"], 0], [">", ["get", "nearest_distance_m"], thresholdM]],
-        "#fca5a5",
-        "#1e293b",
+        "#dc2626",
+        "#334155",
       ]);
       map.setPaintProperty("grids-outline", "line-width", [
         "case",
         ["all", [">", ["get", "population"], 0], [">", ["get", "nearest_distance_m"], thresholdM]],
-        1.1,
-        0.35,
+        1.4,
+        0.45,
       ]);
     }
   }, [thresholdM]);
@@ -457,11 +561,27 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
   return (
     <div className="map-wrapper">
       <div ref={containerRef} className="map-container" data-testid="geoaccess-map" />
+
+      {/* Basemap Provider Switcher */}
+      <div className="basemap-switcher" role="group" aria-label="배경지도 선택">
+        {BASEMAP_OPTIONS.map((opt) => (
+          <button
+            key={opt.id}
+            type="button"
+            className={`basemap-btn ${basemap === opt.id ? "active" : ""}`}
+            onClick={() => onChangeBasemap(opt.id)}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
       <div className="map-mode-pill">
         {interactionMode === "simulate"
           ? "신규 입지 시뮬레이션 모드: 지도를 클릭하면 반경 내 신규 편입 인구를 계산합니다"
           : "탐색 모드: 250m 격자·편의점 마커·추천 후보지를 클릭해 상세 정보를 확인하세요"}
       </div>
+
       <div className="map-legend">
         <div className="legend-title">최근접 4대 편의점 직선거리</div>
         <div className="legend-scale">
@@ -473,9 +593,9 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         </div>
         <div className="legend-brands">
           <span><b style={{ background: "#8b5cf6" }} /> CU</span>
-          <span><b style={{ background: "#3b82f6" }} /> GS25</span>
-          <span><b style={{ background: "#10b981" }} /> 세븐일레븐</span>
-          <span><b style={{ background: "#f59e0b" }} /> 이마트24</span>
+          <span><b style={{ background: "#2563eb" }} /> GS25</span>
+          <span><b style={{ background: "#059669" }} /> 세븐일레븐</span>
+          <span><b style={{ background: "#d97706" }} /> 이마트24</span>
           <span><b style={{ background: "#06b6d4" }} /> 추천 후보지</span>
         </div>
       </div>

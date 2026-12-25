@@ -19,7 +19,7 @@ import {
   simulateCandidateSite,
 } from "./api";
 import { ChartsPanel } from "./components/ChartsPanel";
-import { MapCanvas } from "./components/MapCanvas";
+import { MapCanvas, type BasemapId } from "./components/MapCanvas";
 import type {
   GridCellProperties,
   RegionStat,
@@ -33,6 +33,7 @@ const THRESHOLD_PRESETS = [100, 200, 300, 500, 1000];
 export const App: React.FC = () => {
   const [selectedRegion, setSelectedRegion] = useState<string>("ALL");
   const [thresholdM, setThresholdM] = useState<number>(300);
+  const [basemap, setBasemap] = useState<BasemapId>("naver");
   const [interactionMode, setInteractionMode] = useState<"inspect" | "simulate">("inspect");
   const [activeTab, setActiveTab] = useState<"ranking" | "optimize" | "audit">("ranking");
   const [showStores, setShowStores] = useState<boolean>(true);
@@ -315,6 +316,8 @@ export const App: React.FC = () => {
             candidates={candidates}
             activeSimulation={activeSimulation}
             thresholdM={thresholdM}
+            basemap={basemap}
+            onChangeBasemap={setBasemap}
             showStores={showStores}
             showCandidates={showCandidates}
             interactionMode={interactionMode}

@@ -88,3 +88,13 @@ def test_simulate_candidate_site_endpoint(client: TestClient) -> None:
         json={"lon": 0.0, "lat": 0.0, "radius_m": 300.0},
     )
     assert bad.status_code == 422
+
+
+def test_korean_tile_math_for_kakao_reprojection() -> None:
+    from api.tiles import select_kakao_level_for_3857_zoom, xyz_to_3857_bounds
+
+    minx, miny, maxx, maxy = xyz_to_3857_bounds(14, 13973, 6348)
+    assert maxx > minx
+    assert maxy > miny
+    level = select_kakao_level_for_3857_zoom(14, 37.5)
+    assert 1 <= level <= 14
