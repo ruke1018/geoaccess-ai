@@ -50,6 +50,7 @@ function navigate(p){
 function render(){
  const q=r.topic,f=r.final,wait=topics().filter(x=>x.status==='대기')
  $('#side').innerHTML=logo()+'<div class="side-title">연구실</div>'+Object.entries(pages).map(([k,v])=>`<button data-do="go:${k}" class="navitem ${k===page?'active':''}" ${page===k?'aria-current="page"':''}>${ic(k,19)}${v}${k==='list'?'<em>'+keys().length+'</em>':''}</button>`).join('')+
+ `<a class="navitem" style="text-decoration:none" href="./bike.html">${ic('pulse',19)}따릉이 재배치</a>`+
  `<div class="spacer"></div><div class="sidebottom"><a class="repo" href="${root}" target="_blank" rel="noopener noreferrer">${ic('branch',20)}<div>geoaccess-ai<small>ruke1018 · GitHub</small></div></a><div id="syncState" class="sidehint">${ic('check',15)}${connected?'원격 목록 확인됨':'저장된 버전 사용'}</div></div>`
  const hist=keys().reverse().map(k=>[k,topicLabel(topics().find(q=>q.key===k))])
  $('#top').innerHTML=`<div class="row"><span class="muted small">연구 과제</span><select aria-label="연구 과제" id="history">${options(hist,active)}</select></div><div class="actions">${btn('<span>내보내기</span>','export','export','down')}${btn(wait.length?'새 실험 실행':'다시 실행','start','primary','play')}</div>`

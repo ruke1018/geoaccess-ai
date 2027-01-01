@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>따릉이 출근 시간 재배치 실험 · Director Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#132e36;font:15px/1.6 "Pretendard","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}main{max-width:1160px;margin:auto;padding:32px 30px}header,.line,.ctrl{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #cbd5d6;padding-bottom:15px}header b{letter-spacing:1px}header i{display:inline-block;background:#11b790;width:11px;height:11px;margin-right:8px;border-radius:50%}h1{font-size:clamp(25px,3.3vw,42px);letter-spacing:-1.6px;margin:28px 0 4px;line-height:1.32}h2{font-size:20px;letter-spacing:-.8px;margin:0 0 2px}p{margin:0 0 12px}small,.muted,footer{color:#526772;font-size:13px}.stats{margin:24px 0 18px;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px}.stats div,article{padding:23px;border-radius:14px;background:white;border:1px solid #dde4e1}.stats div{display:flex;flex-direction:column;gap:3px}.stats strong{font-size:32px;letter-spacing:-1px;line-height:1.35}.stats div:first-child{background:#103e43;color:white}.stats div:first-child small{color:#c7ebe4}.layout{display:grid;grid-template-columns:1fr 1.12fr;gap:16px}article{min-width:0}aside{border-top:1px solid #e3e9e6;margin-top:17px;padding-top:14px;font-size:14px}label{font-weight:600;font-size:13px}select,input{accent-color:#007a67;font:inherit;max-width:100%}select{padding:6px 9px;border:1px solid #bfcecd;border-radius:7px;background:white;color:#16323c}input{width:115px;vertical-align:middle}.chip{display:inline-block;font-size:12px;font-weight:bold;color:#026658;margin:0 0 12px;letter-spacing:1px}.orange{color:#a4511c}.teal{color:#007a67}.pair{display:grid;grid-template-columns:1fr 64px;gap:4px;margin-top:15px}.pair b{font-weight:600;font-size:14px}.pair strong{text-align:right;font-size:14px}.bars{display:flex;flex-direction:column;gap:2px;grid-column:1/-1}.bars i{border-radius:2px;height:6px;display:block;background:#b0c3c9}.bars i+i{background:#048372}.key{display:flex;align-items:center;gap:7px;color:#526773;margin:17px 0;font-size:12px;flex-wrap:wrap}.key i{width:10px;height:10px;border-radius:2px;background:#b0c3c9}.key i+i,.key .dark{background:#048372}.ctrl{background:#f4f7f6;border-radius:9px;padding:12px;margin:15px 0 12px;gap:9px}.ctrl label{display:flex;align-items:center;gap:7px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;padding:10px 6px;border-bottom:1px solid #e5ebe8}th{color:#5b7178;font-size:12px}td:first-child,th:first-child{text-align:left}tr.best td{color:#006451;background:#e2f5ef;font-weight:bold}td em{font-size:11px;font-style:normal;margin-left:5px}.note{margin-top:14px;padding:14px;border-radius:8px;color:#1a4e48;background:#edf6f2}footer{margin:18px 0}details{margin-top:14px}summary{cursor:pointer;font-weight:bold}a{color:#046c60}#cost{width:32px;text-align:right}
+@media(max-width:930px){.layout{grid-template-columns:1fr}.stats div{padding:17px}.stats strong{font-size:26px}}
+@media(max-width:650px){main{padding:16px 12px}.stats{grid-template-columns:1fr 1fr;gap:8px}.stats div:first-child{grid-column:1/-1}.stats div{padding:13px}.stats strong{font-size:22px}article{padding:15px}td,th{padding:10px 4px;font-size:12px}td em{display:none}.ctrl label{flex-wrap:wrap}.line{gap:2px}}
+</style></head><body>
+<main>
+<header><b><i></i>DIRECTOR LAB　/　MOBILITY</b><small>서울 마포구 · 영등포구　06–11시</small></header>
+<h1>아침 출근길, 자전거를 언제 옮길까?</h1>
+<p class="muted">다음 한 시간의 대여 건수와 재배치 정책을 서로 다른 기간에서 검증했습니다. 운영 효과는 모의 실험 결과입니다.</p>
+<div class="stats">
+<div><span>시간당 예측 오차 감소</span><strong id="gain"></strong><small id="mae"></small></div>
+<div><span>6곳의 오전 대여 기록</span><strong id="total"></strong><small>2026년 1~6월 · 181일</small></div>
+<div><span>강화학습 자동 배차</span><strong class="orange" id="verdict"></strong><small id="won"></small></div>
+</div>
+<div class="layout">
+<article>
+<div class="chip">01　수요예측　/　2026.05–06</div>
+<h2>어디에서 예측이 개선됐나</h2>
+<p class="muted" id="sample"></p>
+<label>비교 기준　<select id="baseline"><option value="ref">3주 같은 요일 평균</option><option value="weekday">평일·주말 구분 평균</option></select></label>
+<div class="key"><i></i> 비교 기준　<i class="dark"></i> LightGBM　·　평균 절대오차(건)</div>
+<div id="bars"></div>
+<aside aria-live="polite" id="comp"></aside>
+</article>
+<article>
+<div class="chip">02　재배치 모의 실험　/　2018.04</div>
+<h2>출동의 가치가 비용을 넘는가</h2>
+<p class="muted" id="window"></p>
+<div class="ctrl">
+<label>시작 재고 <select id="ratio"><option value="0">30%</option><option selected value="1">50%</option><option value="2">70%</option></select></label>
+<label for="fee">출동 비용 <input type="range" id="fee" min="0" max="3" step=".05" value=".5"><output id="cost"></output>배</label>
+</div>
+<table><thead><tr><th>방식</th><th>대여 실패</th><th>출동</th><th>옮긴 수</th><th>환산 손실</th></tr></thead><tbody id="policy"></tbody></table>
+<div class="note" aria-live="polite" id="decision"></div>
+<aside>출동 비용을 대여 한 건의 가치에 대한 배수로 정합니다. 환산 손실은 대여 실패 건수에 출동 비용을 더한 값입니다. 입력을 바꾸면 학습된 정책의 평가점수만 다시 계산합니다.</aside>
+<small>6대 추가 시나리오는 구입비를 알 수 없어 순위에서 뺐습니다. 초록색은 현재 가정에서 손실이 가장 작은 방식입니다.</small>
+</article>
+</div>
+<details><summary>자료 출처와 해석 범위</summary>
+<p>2026년 6개 대여소의 기록이 없는 시간은 0건으로 가정했습니다. 표시된 실적은 실제 대여 건수이며 품절로 포기한 이용자는 알 수 없습니다. 4월로 모델을 선정한 후 5~6월을 평가했습니다.</p>
+<p>2018년 4월 대여와 반납을 발생 순서대로 재생했습니다. 1~14일은 학습, 15~21일은 검증, 22~30일 중 오전 대여 기록이 없는 23일은 평가에서 제외했습니다. 시간당 한 번, 하루 두 번까지 같은 권역에서 최대 3대를 옮깁니다. 운송 시간은 10분이며 초깃값은 11월 거치대 수를 기준으로 정했습니다. 실제 손실이나 절감액은 알 수 없습니다.</p>
+<a href="https://github.com/Jun9u/Seoul-Bike-Demand-2026-TimeSeriesAnalysis/tree/45ea5f29e586ce01b819b364cc59183b577f5321/data">대여 집계 자료</a>　<a href="https://github.com/jaes-choi/data_analysis_with_excel/tree/d7f3c8133561a6a258e5760fc462d93e36f91593/data/seoul_bike">대여·반납 자료</a>
+</details>
+<footer>GeoAccess AI · Director Lab　|　6개 지점의 과거 자료를 활용한 연구이며 실시간 배차에 사용할 수 없습니다.</footer>
+</main>
+<script>
+const {current,forecast:f,policy:p,methodNames:names}={"current":[[143," 공덕역 2번출구",37.54457855,126.9502182],[146," 마포역 2번출구 뒤",37.53993607,126.94582367],[148," 용강동 주민센터 앞",37.54234695,126.94302368],[207," 여의나루역 1번출구 앞",37.52715683,126.93190002],[217," NH농협은행 앞",37.52207947,126.93036652],[221," 여의도초교 앞",37.52267456,126.93778992]],"forecast":{"chosen":5,"trials":[{"name":"동요일 3주 평균","mae":1.674074074074074,"by":[0.8088888888888888,1.622222222222222,2.0177777777777792,2.1333333333333346,1.653333333333334,1.8088888888888888],"positive":1.7808094588449306,"peak":2.155555555555555,"bias":-0.36814814814814883,"wape":51.615850177001256,"wins":0,"worst":0,"ok":false},{"name":"지난주 같은 시각","mae":1.9133333333333333,"by":[0.98,1.74,2.2,2.6666666666666665,1.9066666666666667,1.9866666666666666],"positive":2.057298772169168,"peak":2.5388888888888888,"bias":-0.18888888888888888,"wape":58.992805755395686,"wins":0,"worst":24.999999999999915,"ok":false},{"name":"동요일 3주 중앙값","mae":1.728888888888889,"by":[0.8066666666666666,1.7266666666666666,2.04,2.3466666666666667,1.6333333333333333,1.82],"positive":1.8772169167803547,"peak":2.172222222222222,"bias":-0.4822222222222222,"wape":53.30592668722165,"wins":2,"worst":9.999999999999934,"ok":false},{"name":"평일·주말 평균","mae":1.6071111111111105,"by":[0.8204999999999999,1.5318333333333334,1.9615000000000005,2.2583333333333333,1.4378333333333333,1.6326666666666665],"positive":1.701841746248293,"peak":2.2686111111111114,"bias":-0.3977777777777783,"wape":49.55121616992119,"wins":4,"worst":5.859374999999934,"ok":true},{"name":"LightGBM 포아송","mae":1.5969784111111105,"by":[0.8958509333333334,1.4171292000000004,1.9551792666666665,2.0904088,1.4565529333333347,1.7667493333333337],"positive":1.6275669031377897,"peak":2.0414637222222214,"bias":-0.16770370000000007,"wape":49.23879993148336,"wins":5,"worst":10.750802197802226,"ok":true},{"name":"LightGBM 절대오차","mae":1.564852733333333,"by":[0.7645945999999998,1.4707303333333337,2.0071260000000004,2.1070453333333345,1.395817933333334,1.6438021999999994],"positive":1.666151173260572,"peak":2.1245801111111113,"bias":-0.4829094222222225,"wape":48.24828571428571,"wins":6,"worst":-0.5278964757709761,"ok":true},{"name":"LightGBM 제곱오차","mae":1.6551544888888876,"by":[0.8813727333333327,1.4356152000000006,1.9939585333333327,2.2270834000000006,1.4759357333333332,1.9169613333333329],"positive":1.7149053069577067,"peak":2.244677388888889,"bias":0.08545171111111126,"wape":51.03251250428225,"wins":3,"worst":8.960914835164768,"ok":false},{"name":"혼합 50%","mae":1.5788193166666646,"by":[0.8397210666666666,1.4631409333333338,1.9312115,2.157534466666667,1.4160868666666662,1.6652210666666674],"positive":1.6361874079126857,"peak":2.1175349166666666,"bias":-0.28274073888888884,"wape":48.67891007194239,"wins":4,"worst":3.811670329670333,"ok":true},{"name":"혼합 75%","mae":1.5836257638888889,"by":[0.8647360666666665,1.435438566666667,1.9375913166666658,2.122642966666667,1.4332427000000008,1.7081029666666658],"positive":1.6266305115961806,"peak":2.067648902777777,"bias":-0.2252222194444445,"wape":48.82710474477561,"wins":5,"worst":6.904184065934058,"ok":true}],"ref":{"name":"동요일 3주 평균","mae":1.8378870673952656,"by":[1.0163934426229504,1.774863387978142,2.0502732240437154,2.5464480874316955,1.9256830601092898,1.7136612021857922],"positive":1.8787253553415866,"peak":2.653916211293261,"bias":0.01748633879781385,"wape":62.96018969175096},"selected":{"name":"LightGBM 절대오차","mae":1.6027802021857922,"by":[0.8472760327868849,1.7491397049180328,1.7562945245901629,2.1660944262295074,1.5865838360655746,1.5112926885245903],"positive":1.665101141678128,"peak":2.2746322950819673,"bias":-0.02132177595628408,"wape":54.906173156121305},"wins":6,"delta":12.792236769078377,"by":[16.638970967741933,1.4493331280788062,14.338513326226042,14.936635193133126,17.609295686719598,11.809132015306108],"totals":[1106,2004,2469,2771,2617,2250],"zero":1425,"interval":[5.768698855358951,21.22975911507785],"weekday":{"name":"평일·주말 평균","mae":1.6572677595628407,"by":[0.9253278688524589,1.6263114754098364,1.875819672131147,2.2737704918032793,1.7312295081967213,1.5111475409836066],"positive":1.6428129298486926,"peak":2.329303278688525,"bias":0.014972677595628306,"wape":56.77274429052786},"volume":13217,"n":1830,"positiveN":1454,"holdout":5342,"ok":true},"policy":{"control":2,"validation":[{"requests":436,"misses":77,"calls":0,"moved":0,"loss":77,"by":[0,0,31,15,0,31]},{"requests":436,"misses":62,"calls":12,"moved":36,"loss":68,"by":[0,0,28,6,0,28]},{"requests":436,"misses":59,"calls":8,"moved":24,"loss":63,"by":[0,0,18,13,0,28]},{"requests":436,"misses":59,"calls":10,"moved":30,"loss":64,"by":[1,0,22,14,0,22]},{"requests":436,"misses":58,"calls":10,"moved":29,"loss":63,"by":[1,0,16,12,0,29]},{"requests":436,"misses":67,"calls":0,"moved":0,"loss":67,"by":[0,0,28,11,0,28]}],"fee":0.25,"schedule":[null,[217,221],[143,148],null,null],"checks":1501,"trials":[{"fee":0.25,"validation":{"requests":436,"misses":58,"calls":10,"moved":29,"loss":63,"by":[1,0,16,12,0,29]},"episodes":12000,"states":208},{"fee":0.5,"validation":{"requests":436,"misses":58,"calls":10,"moved":29,"loss":63,"by":[1,0,16,12,0,29]},"episodes":12000,"states":206},{"fee":1,"validation":{"requests":436,"misses":58,"calls":10,"moved":29,"loss":63,"by":[1,0,16,12,0,29]},"episodes":12000,"states":208}],"days":8,"omitted":[23],"scores":[{"requests":486,"misses":56,"calls":0,"moved":0,"loss":56,"by":[0,1,13,30,0,12]},{"requests":486,"misses":27,"calls":15,"moved":45,"loss":34.5,"by":[0,1,5,19,0,2]},{"requests":486,"misses":34,"calls":11,"moved":32,"loss":39.5,"by":[0,0,5,19,0,10]},{"requests":486,"misses":39,"calls":10,"moved":30,"loss":44,"by":[0,1,5,29,0,4]},{"requests":486,"misses":39,"calls":10,"moved":28,"loss":44,"by":[0,1,2,29,0,7]},{"requests":486,"misses":42,"calls":0,"moved":0,"loss":42,"by":[0,0,10,24,0,8]}],"wins":1,"ties":3,"sensitivity":[{"ratio":0.3,"scores":[{"requests":486,"misses":132,"calls":0,"moved":0,"loss":132,"by":[1,4,28,74,0,25]},{"requests":486,"misses":98,"calls":15,"moved":44,"loss":105.5,"by":[2,5,17,62,0,12]},{"requests":486,"misses":111,"calls":11,"moved":32,"loss":116.5,"by":[7,2,9,73,0,20]},{"requests":486,"misses":110,"calls":10,"moved":28,"loss":115,"by":[5,4,16,71,0,14]},{"requests":486,"misses":127,"calls":9,"moved":22,"loss":131.5,"by":[6,4,21,71,0,25]},{"requests":486,"misses":109,"calls":0,"moved":0,"loss":109,"by":[0,3,22,65,0,19]}]},{"ratio":0.5,"scores":[{"requests":486,"misses":56,"calls":0,"moved":0,"loss":56,"by":[0,1,13,30,0,12]},{"requests":486,"misses":27,"calls":15,"moved":45,"loss":34.5,"by":[0,1,5,19,0,2]},{"requests":486,"misses":34,"calls":11,"moved":32,"loss":39.5,"by":[0,0,5,19,0,10]},{"requests":486,"misses":39,"calls":10,"moved":30,"loss":44,"by":[0,1,5,29,0,4]},{"requests":486,"misses":39,"calls":10,"moved":28,"loss":44,"by":[0,1,2,29,0,7]},{"requests":486,"misses":42,"calls":0,"moved":0,"loss":42,"by":[0,0,10,24,0,8]}]},{"ratio":0.7,"scores":[{"requests":486,"misses":11,"calls":0,"moved":0,"loss":11,"by":[0,0,7,0,0,4]},{"requests":486,"misses":2,"calls":15,"moved":45,"loss":9.5,"by":[0,0,2,0,0,0]},{"requests":486,"misses":4,"calls":6,"moved":18,"loss":7,"by":[0,0,1,0,0,3]},{"requests":486,"misses":2,"calls":10,"moved":30,"loss":7,"by":[0,0,2,0,0,0]},{"requests":486,"misses":7,"calls":10,"moved":29,"loss":12,"by":[3,0,2,0,0,2]},{"requests":486,"misses":7,"calls":0,"moved":0,"loss":7,"by":[0,0,5,0,0,2]}]}],"strict":false,"daily":[[22,0,0,0,0,0,0],[24,12,6,8,9,9,10],[25,21,13,15,14,14,17],[26,5,0,2,3,3,3],[27,8,3,2,5,5,6],[28,1,0,0,1,1,0],[29,2,0,2,2,2,1],[30,7,5,5,5,5,5]]},"methodNames":["무이동","재고 균등화","수요예측 규칙","고정 시간표","Q-learning","6대 추가·무이동"]}
+const el=id=>document.getElementById(id)
+const put=(id,text)=>el(id).textContent=text
+const fixed=n=>n.toFixed(2)
+const diff=(a,b)=>100*(1-b/a)
+put('gain',f.delta.toFixed(1)+'%')
+put('total',f.volume.toLocaleString('ko-KR')+'건')
+put('mae','3주 평균 '+fixed(f.ref.mae)+'건 → LightGBM '+fixed(f.selected.mae)+'건')
+put('verdict',p.strict?'추가 실증':'도입 보류')
+put('won','검증에서 고른 규칙보다 우세한 날 '+p.wins+' / '+p.days+'일')
+put('sample',f.n.toLocaleString('ko-KR')+'개 대여소·시간 비교 · 막대가 짧을수록 정확')
+put('window','최종 '+p.days+'일 · 대여 기록 '+p.scores[0].requests+'건 재생 · 강화학습을 다시 학습하지 않음')
+function forecast(){
+ const a=f[el('baseline').value], b=f.selected
+ const m=Math.max(...a.by,...b.by)
+ el('bars').replaceChildren()
+ current.forEach(([id,name],i)=>{
+   const div=document.createElement('div');div.className='pair'
+   let g=diff(a.by[i],b.by[i])
+   const title=document.createElement('b')
+   title.textContent=name.trim()+'　'+fixed(a.by[i])+' → '+fixed(b.by[i])
+   const tag=document.createElement('strong');tag.className=g>=0?'teal':'orange'
+   tag.textContent=(g>=0?'↓ ':'↑ ')+Math.abs(g).toFixed(1)+'%'
+   const bars=document.createElement('div');bars.className='bars'
+   for(const v of [a.by[i],b.by[i]]){const bar=document.createElement('i');bar.style.width=(100*v/m)+'%';bars.append(bar)}
+   div.append(title,tag,bars);el('bars').append(div)
+ })
+ put('comp','선택한 기준 대비 전체 오차가 '+diff(a.mae,b.mae).toFixed(1)+'% 감소했습니다. 6곳 중 '+b.by.filter((v,i)=>v<a.by[i]).length+'곳에서 개선됐습니다.')
+}
+function replay(){
+ const fee=Number(el('fee').value)
+ put('cost',fixed(fee))
+ const rows=p.sensitivity[Number(el('ratio').value)].scores
+ const loss=rows.map(s=>s.misses+fee*s.calls)
+ const best=Math.min(...loss.slice(0,5))
+ const winners=[]
+ el('policy').replaceChildren()
+ rows.forEach((s,i)=>{
+   const tr=document.createElement('tr')
+   if(i<5 && Math.abs(loss[i]-best)<1e-7){tr.className='best';winners.push(names[i])}
+   for(const value of [names[i],s.misses+'건',s.calls+'회',s.moved+'대',fixed(loss[i])]){
+     const td=document.createElement('td');td.textContent=value;tr.append(td)
+   }
+   el('policy').append(tr)
+ })
+ put('decision','이 조건에서 최저 손실은 '+winners.join(' · ')+'입니다. 강화학습의 환산 손실은 최저치와 '+fixed(loss[4]-best)+'만큼 차이 납니다.')
+}
+el('baseline').onchange=forecast;el('ratio').onchange=replay;el('fee').oninput=replay
+forecast();replay()
+</script>
+</body></html>

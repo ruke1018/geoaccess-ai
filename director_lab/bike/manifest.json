@@ -1,0 +1,11 @@
+{
+  "project": "seoul-bike",
+  "selection": "4cecb0ad980b1727d0b64334ae939c171838204b0a22ff2c18bfe51ec8efa946",
+  "files": {
+    "results/seoul-bike/experiment.json": "a52441a69c19e2ef815045ff807771754a39013d5909bd053d604683395b903f",
+    "results/seoul-bike/predictions.csv": "804b1b7139ca633d64d6a42922b3e7d17590f5ffe3d2ee49c20dc35071aae5bb",
+    "results/seoul-bike/dispatch.csv": "a059fa09e5fae07fb3e9c46a24aad098638031fcbd5bad22b27987a049a0e11a",
+    "results/seoul-bike/report.md": "557ad89c82fee19ec6287fb108b2c4ec73740526376210cbfeb1a9a2a2770ada",
+    "web/bike.html": "7235e725368dd4510506b04466bf3b47ac8c24d347d86414df5b4417b0b82b3b"
+  }
+}

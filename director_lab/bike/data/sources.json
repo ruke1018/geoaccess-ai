@@ -1,0 +1,52 @@
+{
+  "od": {
+    "repo": "jaes-choi/data_analysis_with_excel",
+    "commit": "d7f3c8133561a6a258e5760fc462d93e36f91593",
+    "files": {
+      "data/seoul_bike/2018-04-01.csv": "3abc62e0676f8da59cd99fdf8fe33979a09236b4",
+      "data/seoul_bike/2018-04-02.csv": "1d3171ff1668807b6515f46356c1fde34590b004",
+      "data/seoul_bike/2018-04-03.csv": "a124bfa0b15d41fc4de7e14a362b10f307bcb453",
+      "data/seoul_bike/2018-04-04.csv": "daf201116c4d3f593e74e2c1ccda39bfbbcee71c",
+      "data/seoul_bike/2018-04-05.csv": "bf970554d7510ad9a23d1deb0cf7b3f457b3ca77",
+      "data/seoul_bike/2018-04-06.csv": "03f7d386500954881cd8287a4afcddb16ac90e31",
+      "data/seoul_bike/2018-04-07.csv": "a60bf3cc676c5bac84ca2a6acff642483601dc9b",
+      "data/seoul_bike/2018-04-08.csv": "774b9a7d149b1bc8781b80f0ec478d0d40aec847",
+      "data/seoul_bike/2018-04-09.csv": "69be7ed0f67be91a59477f5ca8dc083111c759a6",
+      "data/seoul_bike/2018-04-10.csv": "b5bb73170cf9b316bf506c47ead2386802cb630b",
+      "data/seoul_bike/2018-04-11.csv": "8795b91a3366241c1e24917468041904835fc143",
+      "data/seoul_bike/2018-04-12.csv": "cf7e828a81bb1c3ed767b626928afc7038aecb0f",
+      "data/seoul_bike/2018-04-13.csv": "225e8f47c2c2ba7228186d2ebe4f688bd05d5ba9",
+      "data/seoul_bike/2018-04-14.csv": "8b92788c832ad5afab0d603d675fb4c9fbdc9bbf",
+      "data/seoul_bike/2018-04-15.csv": "b06ce4f63d26cefc19d41922217c8af27a73450c",
+      "data/seoul_bike/2018-04-16.csv": "b077b08b704ba211f95d0d746040c240c3420cbf",
+      "data/seoul_bike/2018-04-17.csv": "a546030c439c2ad68c5febbef7640ffb82a6b9ec",
+      "data/seoul_bike/2018-04-18.csv": "dd42a79b369ff945ed52463726876cd84caddc0e",
+      "data/seoul_bike/2018-04-19.csv": "b5097e40fade43430c01d8cd6aa43e3eb6b0e471",
+      "data/seoul_bike/2018-04-20.csv": "510d79bad14e86c4fec807677ca7227d27c24979",
+      "data/seoul_bike/2018-04-21.csv": "563a5a702261806500c35bda8a780f371be568e8",
+      "data/seoul_bike/2018-04-22.csv": "7b212f8c5d2f989b2c7cd298bbf3aed77a208bcd",
+      "data/seoul_bike/2018-04-23.csv": "e845fa1b397fb086b829d4a98279794dbc1312b9",
+      "data/seoul_bike/2018-04-24.csv": "deb1719630ecfa856d48ed01bc64105c82be27a9",
+      "data/seoul_bike/2018-04-25.csv": "2d24b06bd4fb9436fd18541e18de65994e8c36fe",
+      "data/seoul_bike/2018-04-26.csv": "98309ed254b2fe42b9e008f012df0729d9e93f36",
+      "data/seoul_bike/2018-04-27.csv": "72cd2ff64dbe6a237d5e99689d15faf4c2fce635",
+      "data/seoul_bike/2018-04-28.csv": "fcba7b47edde282c48ec0cc4cea81d1dbec4b7dc",
+      "data/seoul_bike/2018-04-29.csv": "9be123b90d30efc2a6068b81c79c16f11e789b86",
+      "data/seoul_bike/2018-04-30.csv": "23f41fb43d79c6504ea453803030aa2d8261929d",
+      "data/seoul_bike/서울시 공공자전거 대여소 정보_20181129.csv": "97f664bfc85360b7e9caa69e10121dce23a2c121"
+    }
+  },
+  "demand": {
+    "repo": "Jun9u/Seoul-Bike-Demand-2026-TimeSeriesAnalysis",
+    "commit": "45ea5f29e586ce01b819b364cc59183b577f5321",
+    "files": {
+      "data/metadata/station_snapshots.parquet": "cda3c031927e98b67305ce156be207f88a91eabf",
+      "data/processed/hourly/202601.parquet": "f121dc3cfcebc5b215279b5f03820dc0746850b9",
+      "data/processed/hourly/202602.parquet": "2834599065e86ce1386296816e3433078b1c93d3",
+      "data/processed/hourly/202603.parquet": "4b66117ce49b8904fa3405e41a821831b325db06",
+      "data/processed/hourly/202604.parquet": "3e6db599684be43261dfed55fe2863cc5fd25787",
+      "data/processed/hourly/202605.parquet": "b6e014f1385924ffafbeefac690cd7a230df9caf",
+      "data/processed/hourly/202606.parquet": "27d3433b05d4aa0f2f460057f6a912f3f3c7462f"
+    }
+  }
+}
