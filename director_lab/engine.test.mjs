@@ -1,7 +1,9 @@
 import {test} from 'node:test'
+import './bike/verification.test.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {execFileSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
 import {run,plan,predict,discover,inspect,csv,markdown} from './web/engine.mjs'
 const load=f=>JSON.parse(fs.readFileSync(new URL(f,import.meta.url),'utf8'))
 const d=load('web/panel.json')
@@ -79,7 +81,7 @@ test('machine and human reports agree',()=>{
 test('generated project code exactly replays each published forecast',()=>{
   for(const item of load('web/registry.json').projects){
     const path='results/'+item.key+'/'
-    const out=execFileSync(process.execPath,[new URL(path+'predict.mjs',import.meta.url).pathname],{encoding:'utf8'}).trim().split('\n').map(JSON.parse)
+    const out=execFileSync(process.execPath,[fileURLToPath(new URL(path+'predict.mjs',import.meta.url))],{encoding:'utf8'}).trim().split('\n').map(JSON.parse)
     assert.equal(out.length,6)
     const result=load(path+'experiment.json')
     assert.deepEqual(out.flatMap(m=>m.pred),result.data.filter(r=>r.split==='test').map(r=>r.p))

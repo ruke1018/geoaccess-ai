@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>따릉이 출근 시간 재배치 실험 · Director Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#132e36;font:15px/1.6 "Pretendard","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}main{max-width:1160px;margin:auto;padding:32px 30px}header,.line,.ctrl{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #cbd5d6;padding-bottom:15px}header b{letter-spacing:1px}header i{display:inline-block;background:#11b790;width:11px;height:11px;margin-right:8px;border-radius:50%}h1{font-size:clamp(25px,3.3vw,42px);letter-spacing:-1.6px;margin:28px 0 4px;line-height:1.32}h2{font-size:20px;letter-spacing:-.8px;margin:0 0 2px}p{margin:0 0 12px}small,.muted,footer{color:#526772;font-size:13px}.stats{margin:24px 0 18px;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px}.stats div,article{padding:23px;border-radius:14px;background:white;border:1px solid #dde4e1}.stats div{display:flex;flex-direction:column;gap:3px}.stats strong{font-size:32px;letter-spacing:-1px;line-height:1.35}.stats div:first-child{background:#103e43;color:white}.stats div:first-child small{color:#c7ebe4}.layout{display:grid;grid-template-columns:1fr 1.12fr;gap:16px}article{min-width:0}aside{border-top:1px solid #e3e9e6;margin-top:17px;padding-top:14px;font-size:14px}label{font-weight:600;font-size:13px}select,input{accent-color:#007a67;font:inherit;max-width:100%}select{padding:6px 9px;border:1px solid #bfcecd;border-radius:7px;background:white;color:#16323c}input{width:115px;vertical-align:middle}.chip{display:inline-block;font-size:12px;font-weight:bold;color:#026658;margin:0 0 12px;letter-spacing:1px}.orange{color:#a4511c}.teal{color:#007a67}.pair{display:grid;grid-template-columns:1fr 64px;gap:4px;margin-top:15px}.pair b{font-weight:600;font-size:14px}.pair strong{text-align:right;font-size:14px}.bars{display:flex;flex-direction:column;gap:2px;grid-column:1/-1}.bars i{border-radius:2px;height:6px;display:block;background:#b0c3c9}.bars i+i{background:#048372}.key{display:flex;align-items:center;gap:7px;color:#526773;margin:17px 0;font-size:12px;flex-wrap:wrap}.key i{width:10px;height:10px;border-radius:2px;background:#b0c3c9}.key i+i,.key .dark{background:#048372}.ctrl{background:#f4f7f6;border-radius:9px;padding:12px;margin:15px 0 12px;gap:9px}.ctrl label{display:flex;align-items:center;gap:7px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;padding:10px 6px;border-bottom:1px solid #e5ebe8}th{color:#5b7178;font-size:12px}td:first-child,th:first-child{text-align:left}tr.best td{color:#006451;background:#e2f5ef;font-weight:bold}td em{font-size:11px;font-style:normal;margin-left:5px}.note{margin-top:14px;padding:14px;border-radius:8px;color:#1a4e48;background:#edf6f2}footer{margin:18px 0}details{margin-top:14px}summary{cursor:pointer;font-weight:bold}a{color:#046c60}#cost{width:32px;text-align:right}
+@media(max-width:930px){.layout{grid-template-columns:1fr}.stats div{padding:17px}.stats strong{font-size:26px}}
+@media(max-width:650px){main{padding:16px 12px}.stats{grid-template-columns:1fr 1fr;gap:8px}.stats div:first-child{grid-column:1/-1}.stats div{padding:13px}.stats strong{font-size:22px}article{padding:15px}td,th{padding:10px 4px;font-size:12px}td em{display:none}.ctrl label{flex-wrap:wrap}.line{gap:2px}}
+</style></head><body>
+<main>
+<header><b><i></i>DIRECTOR LAB　/　MOBILITY</b><small>서울 마포구 · 영등포구　06–11시</small></header>
+<h1>아침 출근길, 자전거를 언제 옮길까?</h1>
+<p class="muted">다음 한 시간의 대여 건수와 재배치 정책을 서로 다른 기간에서 검증했습니다. 운영 효과는 모의 실험 결과입니다.</p>
+<div class="stats">
+<div><span>시간당 예측 오차 감소</span><strong id="gain"></strong><small id="mae"></small></div>
+<div><span>6곳의 오전 대여 기록</span><strong id="total"></strong><small>2026년 1~6월 · 181일</small></div>
+<div><span>강화학습 자동 배차</span><strong class="orange" id="verdict"></strong><small id="won"></small></div>
+</div>
+<div class="layout">
+<article>
+<div class="chip">01　수요예측　/　2026.05–06</div>
+<h2>어디에서 예측이 개선됐나</h2>
+<p class="muted" id="sample"></p>
+<label>비교 기준　<select id="baseline"><option value="ref">3주 같은 요일 평균</option><option value="weekday">평일·주말 구분 평균</option></select></label>
+<div class="key"><i></i> 비교 기준　<i class="dark"></i> LightGBM　·　평균 절대오차(건)</div>
+<div id="bars"></div>
+<aside aria-live="polite" id="comp"></aside>
+</article>
+<article>
+<div class="chip">02　재배치 모의 실험　/　2018.04</div>
+<h2>출동의 가치가 비용을 넘는가</h2>
+<p class="muted" id="window"></p>
+<div class="ctrl">
+<label>시작 재고 <select id="ratio"><option value="0">30%</option><option selected value="1">50%</option><option value="2">70%</option></select></label>
+<label for="fee">출동 비용 <input type="range" id="fee" min="0" max="3" step=".05" value=".5"><output id="cost"></output>배</label>
+</div>
+<table><thead><tr><th>방식</th><th>대여 실패</th><th>출동</th><th>옮긴 수</th><th>환산 손실</th></tr></thead><tbody id="policy"></tbody></table>
+<div class="note" aria-live="polite" id="decision"></div>
+<aside>출동 비용을 대여 한 건의 가치에 대한 배수로 정합니다. 환산 손실은 대여 실패 건수에 출동 비용을 더한 값입니다. 입력을 바꾸면 학습된 정책의 평가점수만 다시 계산합니다.</aside>
+<small>6대 추가 시나리오는 구입비를 알 수 없어 순위에서 뺐습니다. 초록색은 현재 가정에서 손실이 가장 작은 방식입니다.</small>
+</article>
+</div>
+<details><summary>자료 출처와 해석 범위</summary>
+<p>2026년 6개 대여소의 기록이 없는 시간은 0건으로 가정했습니다. 표시된 실적은 실제 대여 건수이며 품절로 포기한 이용자는 알 수 없습니다. 4월로 모델을 선정한 후 5~6월을 평가했습니다.</p>
+<p>2018년 4월 대여와 반납을 발생 순서대로 재생했습니다. 1~14일은 학습, 15~21일은 검증, 22~30일 중 오전 대여 기록이 없는 23일은 평가에서 제외했습니다. 시간당 한 번, 하루 두 번까지 같은 권역에서 최대 3대를 옮깁니다. 운송 시간은 10분이며 초깃값은 11월 거치대 수를 기준으로 정했습니다. 실제 손실이나 절감액은 알 수 없습니다.</p>
+<a href="https://github.com/Jun9u/Seoul-Bike-Demand-2026-TimeSeriesAnalysis/tree/45ea5f29e586ce01b819b364cc59183b577f5321/data">대여 집계 자료</a>　<a href="https://github.com/jaes-choi/data_analysis_with_excel/tree/d7f3c8133561a6a258e5760fc462d93e36f91593/data/seoul_bike">대여·반납 자료</a>
+</details>
+<footer>GeoAccess AI · Director Lab　|　6개 지점의 과거 자료를 활용한 연구이며 실시간 배차에 사용할 수 없습니다.</footer>
+</main>
+<script>
+const {current,forecast:f,policy:p,methodNames:names}=/*DATA*/null
+const el=id=>document.getElementById(id)
+const put=(id,text)=>el(id).textContent=text
+const fixed=n=>n.toFixed(2)
+const diff=(a,b)=>100*(1-b/a)
+put('gain',f.delta.toFixed(1)+'%')
+put('total',f.volume.toLocaleString('ko-KR')+'건')
+put('mae','3주 평균 '+fixed(f.ref.mae)+'건 → LightGBM '+fixed(f.selected.mae)+'건')
+put('verdict',p.strict?'추가 실증':'도입 보류')
+put('won','검증에서 고른 규칙보다 우세한 날 '+p.wins+' / '+p.days+'일')
+put('sample',f.n.toLocaleString('ko-KR')+'개 대여소·시간 비교 · 막대가 짧을수록 정확')
+put('window','최종 '+p.days+'일 · 대여 기록 '+p.scores[0].requests+'건 재생 · 강화학습을 다시 학습하지 않음')
+function forecast(){
+ const a=f[el('baseline').value], b=f.selected
+ const m=Math.max(...a.by,...b.by)
+ el('bars').replaceChildren()
+ current.forEach(([id,name],i)=>{
+   const div=document.createElement('div');div.className='pair'
+   let g=diff(a.by[i],b.by[i])
+   const title=document.createElement('b')
+   title.textContent=name.trim()+'　'+fixed(a.by[i])+' → '+fixed(b.by[i])
+   const tag=document.createElement('strong');tag.className=g>=0?'teal':'orange'
+   tag.textContent=(g>=0?'↓ ':'↑ ')+Math.abs(g).toFixed(1)+'%'
+   const bars=document.createElement('div');bars.className='bars'
+   for(const v of [a.by[i],b.by[i]]){const bar=document.createElement('i');bar.style.width=(100*v/m)+'%';bars.append(bar)}
+   div.append(title,tag,bars);el('bars').append(div)
+ })
+ put('comp','선택한 기준 대비 전체 오차가 '+diff(a.mae,b.mae).toFixed(1)+'% 감소했습니다. 6곳 중 '+b.by.filter((v,i)=>v<a.by[i]).length+'곳에서 개선됐습니다.')
+}
+function replay(){
+ const fee=Number(el('fee').value)
+ put('cost',fixed(fee))
+ const rows=p.sensitivity[Number(el('ratio').value)].scores
+ const loss=rows.map(s=>s.misses+fee*s.calls)
+ const best=Math.min(...loss.slice(0,5))
+ const winners=[]
+ el('policy').replaceChildren()
+ rows.forEach((s,i)=>{
+   const tr=document.createElement('tr')
+   if(i<5 && Math.abs(loss[i]-best)<1e-7){tr.className='best';winners.push(names[i])}
+   for(const value of [names[i],s.misses+'건',s.calls+'회',s.moved+'대',fixed(loss[i])]){
+     const td=document.createElement('td');td.textContent=value;tr.append(td)
+   }
+   el('policy').append(tr)
+ })
+ put('decision','이 조건에서 최저 손실은 '+winners.join(' · ')+'입니다. 강화학습의 환산 손실은 최저치와 '+fixed(loss[4]-best)+'만큼 차이 납니다.')
+}
+el('baseline').onchange=forecast;el('ratio').onchange=replay;el('fee').oninput=replay
+forecast();replay()
+</script>
+</body></html>

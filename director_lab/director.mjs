@@ -13,7 +13,11 @@ const list=discover(panel,registry.projects.map(p=>p.key))
 const [cmd='status',key]=process.argv.slice(2)
 const copy=(dest,v)=>{fs.writeFileSync(dest+'.tmp',v);fs.renameSync(dest+'.tmp',dest)}
 const peerFor=q=>fs.existsSync('briefs/'+q.key+'.json')?read('briefs/'+q.key+'.json'):null
-if (cmd==='status'){
+if (cmd==='bike'){
+ const {bike}=await import('./bike/runner.mjs')
+ await bike(key??'brief')
+} else if (cmd==='status'){
+ console.log('서울 따릉이 · 별도 과제   node director.mjs bike brief | run | verify')
  console.table(list.map(({key,title,band,score,status})=>({key,title,band,score,status})))
 } else if(cmd==='brief'){
  const q=list.find(q=>q.status==='대기')
@@ -60,4 +64,8 @@ if (cmd==='status'){
    }
    console.log(cmd,q.key,name(result.chosen),result.final.mae,result.decision,hash)
  }
-} else throw Error('Choose status, brief, next, verify')
+} else throw Error('Choose status, brief, next, verify, bike')
+if (cmd==='verify'){
+ const {bike}=await import('./bike/runner.mjs')
+ await bike('verify')
+}
